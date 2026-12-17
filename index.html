@@ -3,443 +3,1668 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Лекция 09 · Архитектура и состояние фронтенд-приложения</title>
+  <title>HIGH RIDE (HRIDE) — Аренда велосипедов в Улан-Удэ</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --warning: #d97706;
+      --bg-ink: #0d0d0f;
+      --bg-card: #16161a;
+      --bg-card-hover: #1e1e24;
+      --text-main: #f4f1ea;
+      --text-muted: #9a958c;
+      --accent-red: #d93829;
+      --accent-gold: #c8a96e;
+      --accent-sakura: #f2a6b8;
+      --accent-bamboo: #5c8d67;
+      --border-subtle: rgba(200, 169, 110, 0.2);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: "Georgia", "Times New Roman", serif;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      background-color: var(--bg-ink);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
     }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+
+    #sakura-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
     }
+
     .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px;
-      display: grid;
-      gap: 32px;
+      max-width: 1120px; margin: 0 auto; padding: 0 24px;
+      position: relative; z-index: 1;
     }
-    section {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(13, 13, 15, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
     }
-    h1, h2, h3 { margin-top: 0; }
+
+    .nav-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      height: 72px; gap: 16px;
+    }
+
+    .logo {
+      font-weight: 800; font-size: 1.3rem; letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text-main);
+    }
+
+    .hanko-seal {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border: 1.5px solid var(--accent-red);
+      color: var(--accent-red); font-family: var(--font-serif); font-size: 0.75rem;
+      border-radius: 4px; transform: rotate(-3deg);
+    }
+
+    .nav-indices { display: flex; gap: 14px; font-family: var(--font-serif); font-size: 0.85rem; }
+    .nav-indices a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .nav-indices a:hover { color: var(--accent-gold); }
+
+    .nav-actions { display: flex; align-items: center; gap: 14px; }
+    .phone-link { color: var(--text-main); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+
+    .lang-switch {
+      display: flex; border: 1px solid var(--border-subtle);
+      border-radius: 4px; overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 6px 10px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    }
+    .lang-btn.active { background: rgba(200, 169, 110, 0.15); color: var(--accent-gold); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border-radius: 4px; font-weight: 600; font-size: 0.95rem;
+      cursor: pointer; transition: all 0.25s ease; border: 1px solid transparent; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent-red); color: #fff; box-shadow: 0 4px 20px rgba(217, 56, 41, 0.3); }
+    .btn-primary:hover { background: #b82b1e; transform: translateY(-1px); }
+    .btn-outline { background: transparent; border-color: var(--accent-gold); color: var(--accent-gold); }
+    .btn-outline:hover { background: rgba(200, 169, 110, 0.12); }
+
+    .hero {
+      padding: 80px 0 60px; display: grid; grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px; align-items: center; border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .kicker {
+      color: var(--accent-gold); font-family: var(--font-serif); letter-spacing: 0.2em;
+      text-transform: uppercase; font-size: 0.85rem; margin-bottom: 12px; display: block;
+    }
+
+    .hero h1 { font-size: clamp(2.8rem, 6vw, 4.5rem); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 16px; }
+    .hero-sub { font-size: 1.25rem; color: var(--text-muted); margin-bottom: 24px; }
+
+    .bushido-quote {
+      border-left: 2px solid var(--accent-red); padding-left: 16px;
+      margin: 24px 0 32px; font-family: var(--font-serif); font-style: italic; color: var(--text-muted);
+    }
+
+    .warrior-circle-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+    .warrior-circle {
+      width: 220px; height: 220px; border-radius: 50%; border: 2px solid var(--accent-gold);
+      background: radial-gradient(circle, rgba(200, 169, 110, 0.12) 0%, rgba(13, 13, 15, 0.9) 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; user-select: none;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .warrior-circle:hover { transform: scale(1.04); box-shadow: 0 0 35px rgba(200, 169, 110, 0.25); }
+    .warrior-circle .icon { font-size: 3rem; margin-bottom: 8px; transition: transform 0.4s ease; }
+    .warrior-circle .hint { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent-gold); }
+    .circle-caption { margin-top: 16px; font-size: 0.9rem; color: var(--text-muted); }
+
+    section { padding: 72px 0; border-bottom: 1px solid var(--border-subtle); }
+
+    .section-tag {
+      font-family: var(--font-serif); color: var(--accent-red); font-size: 0.9rem;
+      letter-spacing: 0.12em; margin-bottom: 8px; display: block;
+    }
+
+    h2 { font-size: 2.2rem; margin-bottom: 12px; }
+    .section-lead { color: var(--text-muted); max-width: 640px; margin-bottom: 40px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 28px; position: relative; cursor: pointer;
+      transition: background 0.25s, transform 0.25s, border-color 0.25s;
+    }
+    .card:hover { background: var(--bg-card-hover); border-color: var(--accent-gold); transform: translateY(-2px); }
+
     .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--primary);
-      background: #eff6ff;
-      padding: 4px 8px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      display: inline-block; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent-gold); border: 1px solid var(--border-subtle);
+      padding: 4px 10px; border-radius: 4px; margin-bottom: 14px;
     }
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+
+    .card h3 { font-size: 1.3rem; margin-bottom: 10px; }
+    .card p { color: var(--text-muted); font-size: 0.95rem; }
+
+    .price {
+      font-size: 1.75rem; font-weight: 700; color: var(--text-main);
+      margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      transition: background 0.15s, border-color 0.15s;
+    .price .btn { padding: 8px 18px; }
+
+    /* Фильтр и поиск в парке */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 28px; }
+    .filter-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      color: var(--text-muted); padding: 8px 14px; border-radius: 4px; cursor: pointer;
+      font-size: 0.9rem; transition: all 0.2s;
     }
-    button:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
+    .filter-btn:hover { color: var(--text-main); }
+    .filter-btn.active { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(200, 169, 110, 0.15); }
+    .search-input { flex: 1; min-width: 200px; max-width: 320px; width: auto; }
+    .filter-empty { color: var(--text-muted); padding: 24px 0; }
+
+    /* Слайдер маршрутов (без библиотек) */
+    .slider { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border-subtle); }
+    .slides { display: flex; transition: transform 0.5s ease; }
+    .slide {
+      min-width: 100%; height: 340px; display: flex; align-items: flex-end;
+      padding: 32px; position: relative;
     }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .slide::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 55%);
     }
-    button.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    .slide-content { position: relative; z-index: 1; }
+    .slide h3 { font-size: 1.5rem; margin-bottom: 6px; }
+    .slide p { color: rgba(244, 241, 234, 0.85); max-width: 520px; }
+    .slide .badge { background: rgba(0, 0, 0, 0.35); }
+    .slider-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+      width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35); color: #fff; font-size: 1.6rem; cursor: pointer; transition: 0.2s;
     }
-    button.primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+    .slider-arrow:hover { background: rgba(0, 0, 0, 0.6); }
+    .slider-arrow.prev { left: 14px; }
+    .slider-arrow.next { right: 14px; }
+    .slider-dots { position: absolute; bottom: 14px; right: 18px; z-index: 2; display: flex; gap: 8px; }
+    .slider-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6); background: transparent; cursor: pointer; padding: 0;
     }
-    button.danger {
-      color: var(--danger);
-      border-color: #fecaca;
+    .slider-dot.active { background: var(--accent-gold); border-color: var(--accent-gold); }
+
+    /* Кнопка «Наверх» */
+    .to-top {
+      position: fixed; left: 20px; bottom: 20px; width: 48px; height: 48px;
+      border-radius: 50%; border: 1px solid var(--accent-gold);
+      background: rgba(13, 13, 15, 0.9); color: var(--accent-gold);
+      font-size: 1.3rem; cursor: pointer; z-index: 60;
+      opacity: 0; visibility: hidden; transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s, visibility 0.3s, background 0.2s;
     }
-    button.danger:hover:not(:disabled) {
-      background: #fef2f2;
+    .to-top.show { opacity: 1; visibility: visible; transform: none; }
+    .to-top:hover { background: rgba(200, 169, 110, 0.15); }
+
+    /* Появление карточек при скролле (только когда JS реально работает) */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .js .reveal.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .reveal { transition: none; transform: none; opacity: 1; }
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 24px;
+
+    /* Модуль «Цикл луны и солнца» */
+    .lunar-cycle-box {
+      background: var(--bg-card); border: 1px solid var(--accent-gold);
+      border-radius: 8px; padding: 28px; margin-top: 40px;
     }
-    @media (max-width: 840px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    .lunar-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
     }
-    .counter-display {
-      font-size: 48px;
-      font-weight: 700;
-      margin: 12px 0;
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; text-align: center; }
+    .day-cell {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle);
+      border-radius: 6px; padding: 12px 6px; cursor: pointer; transition: all 0.2s;
     }
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 14px;
+    .day-cell:hover, .day-cell.active { border-color: var(--accent-red); background: rgba(217, 56, 41, 0.12); }
+    .day-name { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+    .day-num { font-weight: 700; font-size: 1rem; }
+    .day-mark { font-size: 1.1rem; margin-top: 4px; display: block; }
+
+    .scroll-form { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+    .mood-selector { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mood-btn {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      color: var(--text-main); padding: 8px 14px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;
     }
-    input[type="text"], input[type="number"], select {
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
+    .mood-btn.selected { border-color: var(--accent-gold); background: rgba(200, 169, 110, 0.18); }
+
+    input, select, textarea {
+      width: 100%; background: #0d0d0f; border: 1px solid var(--border-subtle);
+      color: var(--text-main); padding: 12px 14px; border-radius: 4px;
+      font-family: inherit; font-size: 0.95rem;
     }
-    pre {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 16px;
-      border-radius: 8px;
-      font-size: 12px;
-      overflow: auto;
-      max-height: 360px;
-      margin: 0;
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-gold); }
+
+    .scroll-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .scroll-item {
+      background: rgba(255, 255, 255, 0.02); border-left: 3px solid var(--accent-gold);
+      padding: 14px 18px; border-radius: 0 6px 6px 0;
     }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin: 16px 0;
+
+    .faq-item { border-bottom: 1px solid var(--border-subtle); padding: 18px 0; }
+    .faq-question {
+      width: 100%; background: none; border: none; color: var(--text-main);
+      font-size: 1.1rem; font-weight: 600; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
     }
-    .metric-card {
-      background: var(--bg);
-      padding: 12px;
-      border-radius: 8px;
-      text-align: center;
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; color: var(--text-muted); }
+    .faq-item.open .faq-answer { max-height: 280px; margin-top: 12px; }
+    .faq-item.open .faq-plus { transform: rotate(45deg); color: var(--accent-red); }
+    .faq-plus { font-size: 1.4rem; transition: transform 0.25s; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px;
     }
-    .metric-card strong {
-      display: block;
-      font-size: 20px;
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      background: var(--bg-card); border: 1px solid var(--accent-gold); border-radius: 8px;
+      max-width: 440px; width: 100%; padding: 32px; position: relative;
+      max-height: 90vh; overflow-y: auto;
     }
-    .task-list {
-      list-style: none;
-      padding: 0;
-      margin: 16px 0;
-      display: grid;
-      gap: 8px;
+    .modal-close {
+      position: absolute; top: 16px; right: 18px; background: none;
+      border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;
     }
-    .task-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
+    .detail-list { margin: 12px 0 0; padding-left: 18px; color: var(--text-muted); font-size: 0.92rem; }
+    .detail-list li { margin-bottom: 6px; }
+
+    .privacy-bar {
+      position: fixed; bottom: 84px; right: 20px; max-width: 360px;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      padding: 18px; border-radius: 8px; z-index: 40;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
-    .task-item.done .task-title {
-      text-decoration: line-through;
-      color: var(--muted);
+
+    footer { padding: 48px 0 80px; color: var(--text-muted); font-size: 0.9rem; }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; text-align: center; }
+      .bushido-quote { border-left: none; border-top: 2px solid var(--accent-red); padding-left: 0; padding-top: 12px; }
+      .nav-indices { display: none; }
+      .week-grid { grid-template-columns: repeat(4, 1fr); }
+      .slide { height: 260px; padding: 22px; }
+      .slider-arrow { width: 34px; height: 34px; }
     }
-    .task-meta {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--muted);
+    @media (max-width: 600px) {
+      .phone-link { display: none; }
     }
-    .pill {
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      font-weight: 500;
+  
+    /* ===== Экран приветствия ===== */
+    body.splash-open { overflow: hidden; }
+    .splash {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--bg-ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
-    .presets-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
+    .splash::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 42%, rgba(217, 56, 41, 0.14) 0%, transparent 46%);
+      pointer-events: none;
     }
+    .splash > * { position: relative; }
+    .splash .hanko-seal { width: 44px; height: 44px; font-size: 1.25rem; margin-bottom: 14px; }
+    .splash .splash-tag {
+      color: var(--accent-gold); font-family: var(--font-serif);
+      letter-spacing: 0.25em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 14px;
+    }
+    .splash h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); line-height: 1.05; letter-spacing: -0.02em; }
+    .splash .splash-sub { color: var(--text-muted); max-width: 520px; margin: 14px 0 0; }
+    .splash .splash-btn { margin-top: 30px; padding: 16px 46px; font-size: 1.1rem; }
+    .splash.closing { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* ===== Панель доступности (a11y) ===== */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: fixed; left: 12px; top: -60px; z-index: 300;
+      background: var(--accent-red); color: #fff; padding: 10px 18px;
+      border-radius: 4px; text-decoration: none; font-weight: 600;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 12px; }
+    :focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+    body.a11y-grayscale > * { filter: grayscale(1); }
+    body.a11y-invert > * { filter: invert(1) hue-rotate(180deg); }
+    body.a11y-grayscale.a11y-invert > * { filter: grayscale(1) invert(1) hue-rotate(180deg); }
+    html.a11y-large { font-size: 118%; }
+    html.a11y-huge { font-size: 138%; }
+    .a11y-fab {
+      position: fixed; right: 20px; bottom: 20px; width: 48px; height: 48px;
+      border-radius: 50%; border: 1px solid var(--accent-gold);
+      background: rgba(13, 13, 15, 0.9); color: var(--accent-gold);
+      font-size: 1.35rem; cursor: pointer; z-index: 61;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .a11y-fab:hover { background: rgba(200, 169, 110, 0.15); transform: scale(1.05); }
+    .a11y-panel {
+      position: fixed; right: 20px; bottom: 80px; z-index: 61;
+      width: 300px; max-width: calc(100vw - 40px);
+      background: var(--bg-card); border: 1px solid var(--accent-gold);
+      border-radius: 8px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .a11y-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .a11y-scale-btns { display: flex; gap: 6px; }
+    .a11y-scale-btns button {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      color: var(--text-main); border-radius: 4px; cursor: pointer;
+      padding: 4px 10px; font-weight: 700; font-family: var(--font-serif);
+    }
+    .a11y-scale-btns button:nth-child(2) { font-size: 1.1rem; }
+    .a11y-scale-btns button:nth-child(3) { font-size: 1.25rem; }
+    .a11y-scale-btns button.active,
+    .a11y-scale-btns button:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .a11y-check { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; cursor: pointer; }
+    .a11y-check input { width: auto; padding: 0; accent-color: var(--accent-red); }
+    .a11y-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .a11y-collapse {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      color: var(--text-muted); border-radius: 4px; cursor: pointer;
+      padding: 5px 10px; font-size: 0.8rem; transition: all 0.2s;
+      font-family: var(--font-sans); white-space: nowrap;
+    }
+    .a11y-collapse:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .a11y-panel[hidden] { display: none; }
+    .tts-stop {
+      position: fixed; left: 20px; bottom: 80px; z-index: 62; display: none;
+      align-items: center; gap: 6px; padding: 8px 14px; border-radius: 6px;
+      border: 1px solid var(--accent-red); background: rgba(13, 13, 15, 0.92);
+      color: var(--accent-red); cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .tts-stop.show { display: inline-flex; }
+    .tts-stop:hover { background: rgba(217, 56, 41, 0.18); }
+    body.tts-on p, body.tts-on h1, body.tts-on h2, body.tts-on h3, body.tts-on h4,
+    body.tts-on li, body.tts-on blockquote, body.tts-on td, body.tts-on th,
+    body.tts-on figcaption, body.tts-on .section-lead, body.tts-on .splash-sub,
+    body.tts-on .price { cursor: pointer; }
+    .tts-reading { outline: 2px dashed var(--accent-gold) !important; outline-offset: 3px; border-radius: 4px; }
+    .a11y-reset { padding: 8px 12px; font-size: 0.85rem; }
   </style>
 </head>
+
 <body>
 
-<header>
-  <div>
-    <strong>09 · ARCHITECTURE</strong> · Состояние и поток данных
+  <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Перейти к содержимому</a>
+
+  <canvas id="sakura-canvas" aria-hidden="true"></canvas>
+
+  <!-- Экран приветствия -->
+  <div class="splash" id="splash">
+    <span class="hanko-seal">武</span>
+    <div class="splash-tag" data-i18n="splash.tag">Аренда горных велосипедов • Улан-Удэ</div>
+    <h1 data-i18n="splash.t">Добро пожаловать в HIGH RIDE</h1>
+    <p class="splash-sub" data-i18n="splash.sub">Просто катайся: без денежного залога, договор за 5 минут. Выбирай байк — и поехали.</p>
+    <button class="btn btn-primary splash-btn" data-splash-close data-i18n="splash.btn">Поехали</button>
   </div>
-  <div class="btn-group">
-    <button
-      class="primary"
-      data-action="SCROLL_TO"
-      data-target="#section-01"
-      title="Перейти к первому разделу лекции о состоянии">
-      Начать лекцию →
-    </button>
-    <button
-      data-action="SCROLL_TO"
-      data-target="#section-04"
-      title="Перейти к интерактивному трекеру задач CourseTrack">
-      Открыть лабораторию
-    </button>
-  </div>
-</header>
 
-<main class="container">
-
-  <!-- Hero -->
-  <section>
-    <span class="badge">Лекция 09 · Архитектура приложения</span>
-    <h1>Одно состояние — весь интерфейс</h1>
-    <p>
-      Интерфейс — это функция от состояния. Любое нажатие кнопки отправляет <strong>ACTION</strong>,
-      чистая функция <strong>REDUCER</strong> вычисляет новый <strong>STATE</strong>, а <strong>VIEW</strong> перерисовывает DOM.
-    </p>
-  </section>
-
-  <!-- Блок 01 · Счётчик -->
-  <section id="section-01">
-    <span class="badge">01 · Что такое состояние</span>
-    <h2>Состояние — это память приложения</h2>
-    <div class="grid-2">
-      <div>
-        <div class="counter-display" id="counter-value">0</div>
-        <div class="btn-group">
-          <button
-            data-action="COUNTER_DECREMENT"
-            data-payload="1"
-            title="Уменьшить значение счётчика на 1 шаг">
-            −1
-          </button>
-          <button
-            data-action="COUNTER_DECREMENT"
-            data-payload="5"
-            title="Уменьшить значение счётчика на 5 шагов">
-            −5
-          </button>
-          <button
-            data-action="COUNTER_INCREMENT"
-            data-payload="1"
-            title="Увеличить значение счётчика на 1 шаг">
-            +1
-          </button>
-          <button
-            data-action="COUNTER_INCREMENT"
-            data-payload="5"
-            title="Увеличить значение счётчика на 5 шагов">
-            +5
-          </button>
-          <button
-            class="danger"
-            data-action="COUNTER_RESET"
-            title="Сбросить счётчик в 0 и очистить историю">
-            reset
-          </button>
+  <header>
+    <div class="container nav-bar">
+      <a href="#s01" class="logo">
+        <span class="hanko-seal">武</span>
+        HIGH RIDE.
+      </a>
+      <nav class="nav-indices" aria-label="Разделы" data-i18n-aria="a11y.nav">
+        <a href="#s01">01</a>
+        <a href="#s02">02</a>
+        <a href="#s03">03</a>
+        <a href="#s04">04</a>
+        <a href="#s05">05</a>
+        <a href="#s06">06</a>
+        <a href="#s07">07</a>
+        <a href="#s08">08</a>
+        <a href="#s09">09</a>
+        <a href="#s10">10</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="ru" aria-pressed="true" aria-label="Русский язык">RU</button>
+          <button class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English language">EN</button>
         </div>
-
-        <div class="controls-row">
-          <label>
-            Шаг изменения:
-            <input type="number" id="counter-step" value="1" min="1" max="100" style="width: 70px;" />
-          </label>
-          <label>
-            Задержка «сервера» (мс):
-            <input type="number" id="counter-delay" value="0" min="0" max="5000" step="100" style="width: 90px;" />
-          </label>
-          <label>
-            <input type="checkbox" id="counter-optimistic" checked />
-            Оптимистичный апдейт
-          </label>
-          <label>
-            <input type="checkbox" id="counter-keep-history" checked />
-            Хранить историю
-          </label>
-        </div>
-      </div>
-
-      <div>
-        <strong>counterStore.state (<span id="counter-renders">renders: 0</span>)</strong>
-        <pre id="counter-inspector">{}</pre>
+        <a href="tel:+79000000000" class="phone-link">+7 900 000 00 00</a>
+        <button class="btn btn-primary" onclick="openBooking()" data-i18n="nav.book">Забронировать</button>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Блок 04 · Живая лаборатория CourseTrack -->
-  <section id="section-04">
-    <span class="badge">04 · Живая лаборатория</span>
-    <h2>CourseTrack · планировщик задач</h2>
+  <main class="container" id="main-content">
 
-    <div class="grid-2">
+    <!-- 01 / Hero -->
+    <section id="s01" class="hero">
       <div>
-        <!-- Панель инструментов -->
-        <div class="btn-group" style="margin-bottom: 12px;">
-          <button
-            data-action="SELECT_ALL_VISIBLE"
-            title="Выделить чекбоксами все задачи, отображаемые по текущим фильтрам">
-            Выделить всё видимое
-          </button>
-          <button
-            data-action="RESET_FILTERS"
-            title="Очистить строку поиска, статус, приоритет и фильтр по тегу">
-            Сбросить фильтры
-          </button>
-          <button
-            data-action="RESTORE_DEMO_DATA"
-            title="Загрузить исходный демонстрационный список задач">
-            Восстановить демо-данные
-          </button>
-          <button
-            data-action="EXPORT_JSON"
-            title="Скачать текущее состояние трекера задач в виде JSON-файла">
-            Экспорт JSON
-          </button>
+        <span class="kicker" data-i18n="hero.kicker">HIGH RIDE • Улан-Удэ • Ранг: Самурай 🏯</span>
+        <h1><span data-i18n="hero.t1">Просто</span><br><span data-i18n="hero.t2">КАТАЙСЯ.</span></h1>
+        <p class="hero-sub" data-i18n="hero.sub">Аренда горных велосипедов HIGH RIDE (HRIDE). Без денежного залога.</p>
+        <blockquote class="bushido-quote" data-i18n="hero.quote">
+          «Тот, кто победил себя — самый могущественный воин. Мастерство куётся ежедневно, подобно самурайскому клинку». — Кодекс Бусидо
+        </blockquote>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="openBooking()" data-i18n="hero.btn1">Выбрать байк</button>
+          <button class="btn btn-outline" onclick="openMeditation()" data-i18n="hero.btn2">Приступить к медитации</button>
         </div>
+      </div>
 
-        <!-- Фильтры и сортировка -->
-        <div class="btn-group" style="margin-bottom: 16px;">
-          <input type="text" id="filter-query" placeholder="Поиск по названию и тегам..." style="flex: 1; min-width: 180px;" />
-          <select id="filter-status" title="Фильтр по статусу задачи">
-            <option value="all">Все статусы</option>
-            <option value="todo">К выполнению</option>
-            <option value="in_progress">В работе</option>
-            <option value="done">Готово</option>
-          </select>
-          <select id="filter-priority" title="Фильтр по приоритету">
-            <option value="all">Любой приоритет</option>
-            <option value="high">Высокий</option>
-            <option value="medium">Средний</option>
-            <option value="low">Низкий</option>
-          </select>
-          <select id="sort-by" title="Порядок сортировки списка">
-            <option value="manual">Ручной порядок</option>
-            <option value="priority">По приоритету</option>
-            <option value="title">По названию</option>
-            <option value="status">По статусу</option>
-          </select>
+      <div class="warrior-circle-wrap">
+        <div class="warrior-circle" id="warriorCircle" role="button" tabindex="0" onclick="cycleSpirit()">
+          <span class="icon" id="circleIcon">⚔</span>
+          <strong id="circleTitle">Путь Меча</strong>
+          <span class="hint" data-i18n="circle.hint">Нажмите на круг</span>
         </div>
+        <p class="circle-caption" id="circleDesc">Рекомендуем раму L/XL и длинные маршруты</p>
+      </div>
+    </section>
 
-        <!-- Форма добавления новой задачи -->
-        <form id="new-task-form" class="btn-group" style="margin-bottom: 16px;">
-          <input type="text" id="new-task-title" placeholder="Новая задача" required style="flex: 1; min-width: 160px;" />
-          <select id="new-task-priority" title="Приоритет новой задачи">
-            <option value="medium">Средний</option>
-            <option value="high">Высокий</option>
-            <option value="low">Низкий</option>
-          </select>
-          <input type="text" id="new-task-tags" placeholder="Теги через запятую" style="width: 160px;" />
-          <button
-            type="submit"
-            class="primary"
-            data-action="ADD_TASK"
-            title="Создать новую задачу и добавить её в список">
-            Добавить
-          </button>
-        </form>
+    <!-- 02 / Парк: фильтр кнопками + поиск + модалка деталей -->
+    <section id="s02">
+      <span class="section-tag" data-i18n="park.tag">02 / Парк</span>
+      <h2 data-i18n="park.title">Выбирай</h2>
+      <p class="section-lead" data-i18n="park.lead">Обслуженные горные велосипеды на алюминиевых рамах. Подберём размер под ваш рост, поставим детское кресло.</p>
 
-        <!-- Панель массовых операций -->
-        <div class="btn-group" style="padding: 10px; background: var(--bg); border-radius: 8px;">
-          <span>Выделено: <strong id="selected-count">0</strong></span>
-          <button
-            data-action="BULK_SET_STATUS"
-            data-status="done"
-            data-requires-selection="true"
-            title="Перевести все выделенные задачи в статус «Готово»">
-            Отметить готовыми
-          </button>
-          <button
-            data-action="BULK_SET_STATUS"
-            data-status="in_progress"
-            data-requires-selection="true"
-            title="Перевести все выделенные задачи в статус «В работе»">
-            В работу
-          </button>
-          <button
-            class="danger"
-            data-action="BULK_DELETE"
-            data-requires-selection="true"
-            title="Безвозвратно удалить все выделенные задачи">
-            Удалить выделенное
-          </button>
-          <button
-            data-action="CLEAR_SELECTION"
-            data-requires-selection="true"
-            title="Снять выделение со всех задач">
-            Снять выделение
-          </button>
+      <div class="filter-bar">
+        <div class="filter-buttons" id="filterButtons" role="group" aria-label="Фильтр парка" data-i18n-aria="a11y.filter">
+          <button class="filter-btn active" data-filter="all" aria-pressed="true" data-i18n="f.all">Все</button>
+          <button class="filter-btn" data-filter="city" aria-pressed="false" data-i18n="f.city">Город и парк</button>
+          <button class="filter-btn" data-filter="long" aria-pressed="false" data-i18n="f.long">Длинные маршруты</button>
+          <button class="filter-btn" data-filter="kid" aria-pressed="false" data-i18n="f.kid">С ребёнком</button>
         </div>
+        <input type="search" id="parkSearch" class="search-input" data-i18n-ph="f.search" aria-label="Поиск по парку" data-i18n-aria="f.search" placeholder="Поиск: рама, кресло, маршруты…" />
+      </div>
 
-        <!-- Метрики состояния -->
-        <div class="metrics">
-          <div class="metric-card"><strong id="metric-total">0</strong>всего задач</div>
-          <div class="metric-card"><strong id="metric-visible">0</strong>видно сейчас</div>
-          <div class="metric-card"><strong id="metric-done">0</strong>выполнено</div>
-          <div class="metric-card"><strong id="metric-progress">0%</strong>прогресс</div>
-        </div>
+      <div class="grid-3" id="parkGrid"></div>
+      <p class="filter-empty" id="parkEmpty" hidden data-i18n="f.empty">Ничего не найдено — попробуйте другой запрос.</p>
+    </section>
 
-        <!-- Список задач -->
-        <ul class="task-list" id="task-list"></ul>
+    <!-- 03 / Тарифы -->
+    <section id="s03">
+      <span class="section-tag" data-i18n="tar.tag">03 / Тарифы</span>
+      <h2 data-i18n="tar.title">Стоимость</h2>
+      <p class="section-lead" data-i18n="tar.lead">Без залога. Договор при получении за 5 минут.</p>
+      <div class="grid-3" id="tariffGrid"></div>
 
-        <!-- Сохранённые представления -->
-        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
-          <div class="btn-group">
-            <strong>Сохранённые представления:</strong>
-            <button
-              data-action="SAVE_VIEW_PRESET"
-              title="Сохранить текущие настройки фильтров и сортировки как быстрый пресет">
-              Сохранить
-            </button>
+      <div class="lunar-cycle-box reveal">
+        <div class="lunar-header">
+          <div>
+            <h3 style="margin-bottom: 4px;" data-i18n="lunar.title">Цикл луны и солнца (График выездов)</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;" data-i18n="lunar.sub">Выберите день недели, чтобы отметить свой выезд или забронировать байк</p>
           </div>
-          <div class="presets-list" id="presets-list"></div>
+          <span class="badge" id="selectedDayLabel">День: Сб 31 🔴</span>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+      </div>
+    </section>
+
+    <!-- 04 / Маршруты: слайдер без библиотек -->
+    <section id="s04">
+      <span class="section-tag" data-i18n="sl.tag">04 / Маршруты</span>
+      <h2 data-i18n="sl.title">Куда катать</h2>
+      <p class="section-lead" data-i18n="sl.lead">Четыре проверенных маршрута по Улан-Удэ — от спокойных до длинных.</p>
+      <div class="slider reveal" id="routeSlider">
+        <div class="slides" id="slidesTrack"></div>
+        <button class="slider-arrow prev" onclick="slideMove(-1)" aria-label="Назад">‹</button>
+        <button class="slider-arrow next" onclick="slideMove(1)" aria-label="Вперёд">›</button>
+        <div class="slider-dots" id="sliderDots"></div>
+      </div>
+    </section>
+
+    <!-- 05 / Как получить -->
+    <section id="s05">
+      <span class="section-tag" data-i18n="how.tag">05 / Аренда</span>
+      <h2 data-i18n="how.title">Как получить</h2>
+      <p class="section-lead" data-i18n="how.lead">Три простых шага. Нужен только паспорт РФ (18+).</p>
+      <div class="grid-3">
+        <div class="card reveal">
+          <span class="badge" data-i18n="how.b1">ШАГ 01</span>
+          <h3 data-i18n="how.t1">Выбери</h3>
+          <p data-i18n="how.d1">Определитесь с подходящим тарифом и временем поездки.</p>
+        </div>
+        <div class="card reveal">
+          <span class="badge" data-i18n="how.b2">ШАГ 02</span>
+          <h3 data-i18n="how.t2">Напиши</h3>
+          <p data-i18n="how.d2">Позвоните или оставьте заявку — мы подтвердим наличие байка.</p>
+        </div>
+        <div class="card reveal">
+          <span class="badge" data-i18n="how.b3">ШАГ 03</span>
+          <h3 data-i18n="how.t3">Катайся</h3>
+          <p data-i18n="how.d3">Оформим договор за пять минут без денежного залога — и поехали.</p>
         </div>
       </div>
+    </section>
 
-      <!-- Инспектор состояния -->
+    <!-- 06 / Club -->
+    <section id="s06">
+      <span class="section-tag" data-i18n="club.tag">06 / Club • Хроники Кода</span>
+      <h2 data-i18n="club.title">Возвращаем и записываем</h2>
+      <p class="section-lead" data-i18n="club.lead">Лояльность по номеру телефона. Никаких пластиковых карт — только честь и баллы.</p>
+      <div class="grid-2">
+        <div class="card reveal">
+          <span class="badge" data-i18n="club.b1">10% КЭШБЭК БАЛЛАМИ</span>
+          <h3 data-i18n="club.t1">1 балл = 1 ₽</h3>
+          <p data-i18n="club.d1">Начисляется автоматически с каждой аренды. Можно оплатить до 100% следующих поездок. Не действует на кресло и тариф «Надолго».</p>
+          <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 20px 0;">
+          <span class="badge" data-i18n="club.b2">100 ₽ ЗА ДРУГА</span>
+          <h3 data-i18n="club.t2">Приведи соратника</h3>
+          <p data-i18n="club.d2">Пусть друг назовёт ваш номер при первой аренде. После его поездки начислим по 100 ₽ баллами обоим.</p>
+        </div>
+
+        <div class="card reveal">
+          <span class="badge" data-i18n="scroll.b">Свитки Воина: Путь Колёс</span>
+          <h3 data-i18n="scroll.t">Начертать Новый Свиток</h3>
+          <p data-i18n="scroll.d">Оставьте заметку о своём маршруте по Улан-Удэ:</p>
+          <div class="scroll-form">
+            <div class="mood-selector" id="moodSelector">
+              <button type="button" class="mood-btn selected" data-mood="0">⚔ Путь Меча</button>
+              <button type="button" class="mood-btn" data-mood="1">🌸 Дух Сакуры</button>
+              <button type="button" class="mood-btn" data-mood="2">🎋 Покой Бамбука</button>
+            </div>
+            <input type="text" id="scrollInput" aria-label="Заметка о маршруте" data-i18n-ph="scroll.ph" data-i18n-aria="scroll.ph" placeholder="Например: Проехал 25 км вдоль Селенги на закате..." />
+            <button type="button" class="btn btn-primary" onclick="sealScroll()" data-i18n="scroll.btn">Запечатать хронику 🔴</button>
+          </div>
+          <div class="scroll-list" id="scrollList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 / Бизнес -->
+    <section id="s07">
+      <span class="section-tag" data-i18n="biz.tag">07 / Бизнес</span>
+      <h2 data-i18n="biz.title">Компаниям</h2>
+      <p class="section-lead" data-i18n="biz.lead">Подарочные сертификаты на аренду велосипедов — сотрудникам, коллегам и партнёрам.</p>
+      <div class="grid-3">
+        <div class="card reveal">
+          <span class="badge" data-i18n="biz.b1">НОМИНАЛ</span>
+          <h3 data-i18n="biz.t1">Кратный 400 ₽</h3>
+          <p data-i18n="biz.d1">Любой номинал, кратный 400 ₽. Остаток сохраняется до конца срока действия.</p>
+        </div>
+        <div class="card reveal">
+          <span class="badge" data-i18n="biz.b2">СРОК ДЕЙСТВИЯ</span>
+          <h3 data-i18n="biz.t2">1 месяц</h3>
+          <p data-i18n="biz.d2">С момента оплаты, но не позднее 15 октября текущего сезона.</p>
+        </div>
+        <div class="card reveal">
+          <span class="badge" data-i18n="biz.b3">ПЕРЕДАЧА</span>
+          <h3 data-i18n="biz.t3">Не именной</h3>
+          <p data-i18n="biz.d3">Сертификат можно передать семье, коллеге или другу.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 / Вопросы -->
+    <section id="s08">
+      <span class="section-tag" data-i18n="faq.tag">08 / Вопросы</span>
+      <h2 data-i18n="faq.title">Коротко</h2>
+      <p class="section-lead" data-i18n="faq.lead">Ответы на частые вопросы перед первой поездкой.</p>
       <div>
-        <strong>Инспектор состояния (actions: <span id="task-actions-count">0</span>)</strong>
-        <pre id="task-inspector">{}</pre>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq.q1">Нужен ли залог?</span> <span class="faq-plus">+</span></button>
+          <div class="faq-answer" data-i18n="faq.a1">Нет, денежный залог не требуется.</div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq.q2">Какие документы нужны?</span> <span class="faq-plus">+</span></button>
+          <div class="faq-answer" data-i18n="faq.a2">Паспорт гражданина РФ. Аренда доступна с 18 лет.</div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq.q3">С какого возраста можно с ребёнком?</span> <span class="faq-plus">+</span></button>
+          <div class="faq-answer" data-i18n="faq.a3">Кресло рассчитано на вес до 22 кг (примерно до 6 лет). Ребёнок должен уверенно сидеть сам. В наличии два кресла — можно поехать с двумя детьми.</div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false"><span data-i18n="faq.q4">Можно оплатить сертификатом?</span> <span class="faq-plus">+</span></button>
+          <div class="faq-answer" data-i18n="faq.a4">Да, просто назовите номер сертификата при оформлении аренды. Кэшбэк на такие поездки не начисляется.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 / Документы -->
+    <section id="s09">
+      <span class="section-tag" data-i18n="docs.tag">09 / Документы</span>
+      <h2 data-i18n="docs.title">Открыто</h2>
+      <p class="section-lead" data-i18n="docs.lead">Условия, по которым мы работаем. Без мелкого шрифта и скрытых комиссий.</p>
+      <button class="btn btn-outline" onclick="openBooking('doc')" data-i18n="docs.btn">Запросить образец договора</button>
+    </section>
+
+    <!-- 10 / Контакты -->
+    <section id="s10" style="border-bottom: none;">
+      <span class="section-tag" data-i18n="cont.tag">10 / Контакты</span>
+      <h2 data-i18n="cont.title">Связаться</h2>
+      <div class="grid-2">
+        <div class="card reveal" style="cursor: default;">
+          <h3>г. Улан-Удэ, ул. Жердева, 500</h3>
+          <p style="margin: 10px 0 20px;" data-i18n="cont.hours">Будни: 18:00 — 22:00 · Выходные: 10:00 — 22:00</p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="tel:+79000000000" class="btn btn-primary" data-i18n="cont.call">Позвонить +7 900 000 00 00</a>
+            <button class="btn btn-outline" onclick="openBooking()" data-i18n="cont.tg">Telegram / Заявка</button>
+          </div>
+        </div>
+        <div class="card reveal" style="cursor: default;">
+          <h3 data-i18n="cont.navT">Навигация и карты</h3>
+          <p style="margin-bottom: 16px;" data-i18n="cont.navD">Найдите точку выдачи велосипедов HIGH RIDE в привычном навигаторе:</p>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <span class="badge">Telegram</span>
+            <span class="badge">MAX</span>
+            <span class="badge">2ГИС</span>
+            <span class="badge">Яндекс.Карты</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p data-i18n="foot.p1"><strong>HIGH RIDE (HRIDE)</strong> — Сервис аренды велосипедов для городских и парковых прогулок</p>
+    <p style="margin-top: 6px;" data-i18n="foot.p2">© 2026 HRIDE.RU • г. Улан-Удэ, ул. Жердева, 500</p>
+  </footer>
+
+  <!-- Панель доступности: скринридер, размер текста, ч/б, инверсия -->
+  <button class="a11y-fab" id="a11yToggle" aria-expanded="false" aria-controls="a11yPanel" aria-label="Настройки доступности" data-i18n-aria="a11y.fab">♿</button>
+  <div class="a11y-panel" id="a11yPanel" role="region" aria-label="Настройки доступности" data-i18n-aria="a11y.fab" hidden>
+    <div class="a11y-head">
+      <strong data-i18n="a11y.title">Доступность</strong>
+      <button type="button" class="a11y-collapse" id="a11yCollapse" aria-label="Свернуть панель" data-i18n-aria="a11y.collapse.aria">Свернуть ×</button>
+    </div>
+    <div class="a11y-row">
+      <span data-i18n="a11y.scale">Размер текста</span>
+      <div class="a11y-scale-btns">
+        <button type="button" data-a11y-scale="normal" aria-pressed="false" aria-label="Обычный текст" data-i18n-aria="a11y.scale.normal">A</button>
+        <button type="button" data-a11y-scale="large" aria-pressed="false" aria-label="Крупный текст" data-i18n-aria="a11y.scale.large">A<span class="sr-only">+</span></button>
+        <button type="button" data-a11y-scale="huge" aria-pressed="false" aria-label="Очень крупный текст" data-i18n-aria="a11y.scale.huge">A<span class="sr-only">++</span></button>
       </div>
     </div>
-  </section>
+    <label class="a11y-check"><input type="checkbox" id="a11yGray"> <span data-i18n="a11y.gray">Чёрно-белый режим</span></label>
+    <label class="a11y-check"><input type="checkbox" id="a11yInvert"> <span data-i18n="a11y.invert">Инверсия цветов</span></label>
+    <label class="a11y-check"><input type="checkbox" id="a11ySpeech"> <span data-i18n="a11y.speech">Озвучивание текста</span></label>
+    <button type="button" class="btn btn-outline a11y-reset" id="a11yReset" data-i18n="a11y.reset">Сбросить всё</button>
+  </div>
+  <div class="sr-only" id="a11yAnnouncer" aria-live="polite"></div>
+  <button type="button" class="tts-stop" id="ttsStop" aria-label="Остановить озвучку" data-i18n-aria="a11y.tts.stop">⏹ <span data-i18n="a11y.tts.stop">Стоп</span></button>
 
-</main>
+  <!-- Кнопка «Наверх» -->
+  <button class="to-top" id="toTop" aria-label="Наверх">↑</button>
 
-<script src="script.js"></script>
+  <!-- Баннер приватности -->
+  <div class="privacy-bar" id="privacyBar">
+    <strong data-i18n="priv.t">Мы не следим за вами.</strong>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 6px 0 12px;" data-i18n="priv.d">Ни куки, ни аналитики, ни форм слежки. Только технические логи сервера, без которых сайт не работает.</p>
+    <button class="btn btn-outline" style="padding: 6px 14px; font-size: 0.85rem;" onclick="document.getElementById('privacyBar').style.display='none'" data-i18n="priv.btn">Понятно</button>
+  </div>
+
+  <!-- Модалка бронирования (Netlify Forms) -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" data-i18n-aria="b.title">
+    <div class="modal">
+      <button class="modal-close" onclick="closeBooking()" aria-label="Закрыть" data-i18n-aria="a11y.close">×</button>
+      <span class="section-tag" data-i18n="b.tag">Бронирование HIGH RIDE</span>
+      <h3 style="font-size: 1.5rem; margin-bottom: 16px;" data-i18n="b.title">Забронировать байк</h3>
+      <form name="booking" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" onsubmit="submitBooking(event)" style="display: flex; flex-direction: column; gap: 14px;">
+        <input type="hidden" name="form-name" value="booking" />
+        <p style="display: none;"><label>Не заполняйте это поле: <input name="bot-field" /></label></p>
+        <input type="text" id="clientName" name="name" placeholder="Ваше имя" aria-label="Ваше имя" data-i18n-ph="b.name" data-i18n-aria="b.name" required />
+        <input type="tel" id="clientPhone" name="phone" placeholder="Телефон (+7 900 000 00 00)" aria-label="Телефон" data-i18n-ph="b.phone" data-i18n-aria="b.phone" required />
+        <select id="tariffSelect" name="tariff" aria-label="Тариф" data-i18n-aria="a11y.tariff">
+          <option value="t1">1–2 часа — 400 ₽</option>
+          <option value="t2">День — 800 ₽</option>
+          <option value="t3">Сутки — 1 000 ₽</option>
+          <option value="t4">Выходные — 1 600 ₽</option>
+          <option value="t5">Надолго — от 700 ₽/сут</option>
+          <option value="doc">Запрос образца договора</option>
+        </select>
+        <button type="submit" class="btn btn-primary" data-i18n="b.send">Отправить заявку 🔴</button>
+      </form>
+      <p id="bookingStatus" role="status" aria-live="polite" style="margin-top: 12px; color: var(--accent-gold); font-size: 0.9rem;"></p>
+    </div>
+  </div>
+
+  <!-- Модалка с деталями карточки -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-label="Детали" data-i18n-aria="d.book">
+    <div class="modal">
+      <button class="modal-close" onclick="closeDetails()" aria-label="Закрыть" data-i18n-aria="a11y.close">×</button>
+      <span class="badge" id="detailBadge"></span>
+      <h3 id="detailTitle" style="font-size: 1.5rem; margin-bottom: 10px;"></h3>
+      <p id="detailDesc" style="color: var(--text-muted);"></p>
+      <p style="margin-top: 18px; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-gold);" data-i18n="d.includes" id="detailIncludesLabel">Что входит</p>
+      <ul class="detail-list" id="detailList"></ul>
+      <div class="price" id="detailPrice" style="margin-top: 20px;"></div>
+      <button class="btn btn-primary" id="detailBookBtn" style="margin-top: 20px; width: 100%;" onclick="bookFromDetails()" data-i18n="d.book">Забронировать</button>
+    </div>
+  </div>
+
+  <!-- Модалка медитации -->
+  <div class="modal-backdrop" id="meditationModal" role="dialog" aria-modal="true" data-i18n-aria="m.title">
+    <div class="modal" style="text-align: center;">
+      <button class="modal-close" onclick="closeMeditation()" aria-label="Закрыть" data-i18n-aria="a11y.close">×</button>
+      <span class="section-tag" data-i18n="m.tag">Кодекс Бусидо</span>
+      <h3 style="font-size: 1.5rem; margin-bottom: 12px;" data-i18n="m.title">Настройка перед дорогой</h3>
+      <p style="color: var(--text-muted); margin-bottom: 20px;" data-i18n="m.d">Сделайте глубокий вдох перед стартом маршрута.</p>
+      <div style="font-size: 3rem; font-weight: 700; color: var(--accent-gold); margin: 16px 0;" id="meditationTimer">15</div>
+      <p id="meditationPhase" aria-live="polite" style="color: var(--accent-sakura);" data-i18n="m.in">Вдохните спокойствие...</p>
+    </div>
+  </div>
+
+  <script>
+    /* ===== Данные ===== */
+    const SPIRITS = [
+      { icon: "⚔", color: "#c8a96e", title: { ru: "Путь Меча", en: "Way of the Blade" }, desc: { ru: "Рекомендуем раму L/XL и длинные маршруты", en: "We suggest an L/XL frame and long routes" } },
+      { icon: "🌸", color: "#f2a6b8", title: { ru: "Дух Сакуры", en: "Sakura Spirit" }, desc: { ru: "Рекомендуем раму S/M для прогулок по городу и парку", en: "We suggest an S/M frame for town and park rides" } },
+      { icon: "🎋", color: "#5c8d67", title: { ru: "Покой Бамбука", en: "Bamboo Calm" }, desc: { ru: "Рекомендуем байк с детским креслом и шлемом", en: "We suggest a bike with a kid seat and helmet" } }
+    ];
+
+    const PARK_CARDS = [
+      {
+        cat: "city",
+        badge: { ru: "РАМА S / M • 🌸 Дух Сакуры", en: "FRAME S / M • 🌸 Sakura Spirit" },
+        title: { ru: "Город и парк", en: "City & park" },
+        desc: { ru: "Лёгкие алюминиевые рамы для роста от 150 до 175 см. Плавный ход и надёжные тормоза для созерцательных прогулок.", en: "Light aluminium frames for heights from 150 to 175 cm. A smooth ride and reliable brakes for contemplative outings." },
+        includes: { ru: ["Насос и запасная камера", "Замок на время проката", "Подбор размера под рост 150–175 см"], en: ["Pump and spare tube", "Lock for the rental time", "Size fitting for heights 150–175 cm"] }
+      },
+      {
+        cat: "long",
+        badge: { ru: "РАМА L / XL • ⚔ Путь Меча", en: "FRAME L / XL • ⚔ Way of the Blade" },
+        title: { ru: "Длинные маршруты", en: "Long routes" },
+        desc: { ru: "Комфортная посадка для роста от 175 до 195 см. Настроенные переключатели передач для покорения дистанций.", en: "A comfortable riding position for heights from 175 to 195 cm. Tuned derailleurs for covering distances." },
+        includes: { ru: ["Насос и запасная камера", "Настроенные переключатели передач", "Шлем входит в аренду"], en: ["Pump and spare tube", "Tuned derailleurs", "Helmet included in the rental"] }
+      },
+      {
+        cat: "kid",
+        badge: { ru: "ОПЦИЯ • 🎋 Покой Бамбука", en: "OPTION • 🎋 Bamboo Calm" },
+        title: { ru: "С ребёнком", en: "With a kid" },
+        desc: { ru: "Установим детское велокресло (до 22 кг) и выдадим защитный шлем. В наличии два кресла.", en: "We install a kid seat (up to 22 kg) and provide a protective helmet. Two seats available." },
+        includes: { ru: ["Детское кресло до 22 кг", "Защитный шлем", "Удобная посадка для ребёнка"], en: ["Kid seat up to 22 kg", "Protective helmet", "Comfortable seating for the child"] }
+      }
+    ];
+
+    const TARIFFS = [
+      { id: "t1", badge: { ru: "Минимальный заказ", en: "Minimum order" }, title: { ru: "1–2 часа", en: "1–2 hours" }, desc: { ru: "Короткая разведка маршрута по городу или парку.", en: "A short recon ride around town or the park." }, price: { ru: "400 ₽", en: "₽400" }, btn: { ru: "Взять", en: "Book" } },
+      { id: "t2", badge: { ru: "С 10:00 до 20:00", en: "From 10:00 to 20:00" }, title: { ru: "День", en: "Day" }, desc: { ru: "Полный световой день в седле без спешки.", en: "A full daylight in the saddle, unhurried." }, price: { ru: "800 ₽", en: "₽800" }, btn: { ru: "Взять", en: "Book" } },
+      { id: "t3", badge: { ru: "24 часа с момента выдачи", en: "24 hours from pickup" }, title: { ru: "Сутки", en: "24 hours" }, desc: { ru: "Полный цикл луны и солнца для вашего путешествия.", en: "A full moon-and-sun cycle for your journey." }, price: { ru: "1 000 ₽", en: "₽1,000" }, btn: { ru: "Взять", en: "Book" } },
+      { id: "t4", badge: { ru: "Суббота + воскресенье", en: "Saturday + Sunday" }, title: { ru: "Выходные", en: "Weekend" }, desc: { ru: "Два дня свободы на свежем воздухе.", en: "Two days of freedom in the fresh air." }, price: { ru: "1 600 ₽", en: "₽1,600" }, btn: { ru: "Взять", en: "Book" } },
+      { id: "t5", badge: { ru: "От 5 суток, только байк", en: "From 5 days, bike only" }, title: { ru: "Надолго", en: "Long term" }, desc: { ru: "Для тех, кто выбрал путь длительного странствия.", en: "For those who chose the way of long wanderings." }, price: { ru: "от 700 ₽/сут", en: "from ₽700/day" }, btn: { ru: "Взять", en: "Book" } },
+      { id: "t6", badge: { ru: "За весь прокат + шлем", en: "Full rental + helmet" }, title: { ru: "Детское кресло", en: "Kid seat" }, desc: { ru: "Надёжное крепление для юного самурая до 22 кг.", en: "A reliable mount for a young samurai up to 22 kg." }, price: { ru: "200 ₽", en: "₽200" }, btn: { ru: "Добавить", en: "Add" } }
+    ];
+
+    const SLIDES = [
+      { title: { ru: "Набережная Селенги", en: "Selenga riverfront" }, desc: { ru: "Ровный асфальт, мосты и закат. Идеально для первого выезда.", en: "Flat asphalt, bridges and sunsets. Perfect for a first ride." }, grad: "linear-gradient(120deg,#2b1a12,#4a2c1a 55%,#8a5a2e)" },
+      { title: { ru: "Парк Орешкова", en: "Oreshkova park" }, desc: { ru: "Плавные дорожки, тень и клумбы. Спокойный темп для всей семьи.", en: "Smooth paths, shade and flowerbeds. A calm pace for the whole family." }, grad: "linear-gradient(120deg,#12301c,#2e5b36 60%,#4f7d4e)" },
+      { title: { ru: "Верхняя Берёзовка — тропа", en: "Verkhnyaya Beryozovka trail" }, desc: { ru: "Лёгкий рельеф и сосны. Возьмите раму L/XL и запас воды.", en: "Gentle relief and pines. Pick an L/XL frame and take water." }, grad: "linear-gradient(120deg,#1c2430,#3a5a7a 60%,#6a8fae)" },
+      { title: { ru: "Тихие кварталы центра", en: "Quiet blocks downtown" }, desc: { ru: "Старый город, кофейни и виды на сопки. Вечерний маршрут.", en: "The old town, coffee shops and views over the hills. An evening route." }, grad: "linear-gradient(120deg,#301020,#6a2040 60%,#93405e)" }
+    ];
+
+    const WEEK = [
+      { day: { ru: "Пн", en: "Mo" }, num: "26", mark: "◯" },
+      { day: { ru: "Вт", en: "Tu" }, num: "27", mark: "◯" },
+      { day: { ru: "Ср", en: "We" }, num: "28", mark: "🌸" },
+      { day: { ru: "Чт", en: "Th" }, num: "29", mark: "🌸" },
+      { day: { ru: "Пт", en: "Fr" }, num: "30", mark: "⚔" },
+      { day: { ru: "Сб", en: "Sa" }, num: "31", mark: "🔴" },
+      { day: { ru: "Вс", en: "Su" }, num: "01", mark: "◌" }
+    ];
+
+    const I18N = {
+      ru: {
+        "nav.book": "Забронировать",
+                "hero.kicker": "HIGH RIDE • Улан-Удэ • Ранг: Самурай 🏯",
+        "splash.tag": "Аренда горных велосипедов • Улан-Удэ",
+        "splash.t": "Добро пожаловать в HIGH RIDE",
+        "splash.sub": "Просто катайся: без денежного залога, договор за 5 минут. Выбирай байк — и поехали.",
+        "splash.btn": "Поехали",
+        "hero.t1": "Просто", "hero.t2": "КАТАЙСЯ.",
+        "hero.sub": "Аренда горных велосипедов HIGH RIDE (HRIDE). Без денежного залога.",
+        "hero.quote": "«Тот, кто победил себя — самый могущественный воин. Мастерство куётся ежедневно, подобно самурайскому клинку». — Кодекс Бусидо",
+        "hero.btn1": "Выбрать байк", "hero.btn2": "Приступить к медитации",
+        "circle.hint": "Нажмите на круг",
+        "park.tag": "02 / Парк", "park.title": "Выбирай",
+        "park.lead": "Обслуженные горные велосипеды на алюминиевых рамах. Подберём размер под ваш рост, поставим детское кресло.",
+        "f.all": "Все", "f.city": "Город и парк", "f.long": "Длинные маршруты", "f.kid": "С ребёнком",
+        "f.search": "Поиск: рама, кресло, маршруты…",
+        "f.empty": "Ничего не найдено — попробуйте другой запрос.",
+        "tar.tag": "03 / Тарифы", "tar.title": "Стоимость", "tar.lead": "Без залога. Договор при получении за 5 минут.",
+        "lunar.title": "Цикл луны и солнца (График выездов)",
+        "lunar.sub": "Выберите день недели, чтобы отметить свой выезд или забронировать байк",
+        "lunar.sel": "День: {d}",
+        "sl.tag": "04 / Маршруты", "sl.title": "Куда катать",
+        "sl.lead": "Четыре проверенных маршрута по Улан-Удэ — от спокойных до длинных.",
+        "how.tag": "05 / Аренда", "how.title": "Как получить", "how.lead": "Три простых шага. Нужен только паспорт РФ (18+).",
+        "how.b1": "ШАГ 01", "how.t1": "Выбери", "how.d1": "Определитесь с подходящим тарифом и временем поездки.",
+        "how.b2": "ШАГ 02", "how.t2": "Напиши", "how.d2": "Позвоните или оставьте заявку — мы подтвердим наличие байка.",
+        "how.b3": "ШАГ 03", "how.t3": "Катайся", "how.d3": "Оформим договор за пять минут без денежного залога — и поехали.",
+        "club.tag": "06 / Club • Хроники Кода", "club.title": "Возвращаем и записываем",
+        "club.lead": "Лояльность по номеру телефона. Никаких пластиковых карт — только честь и баллы.",
+        "club.b1": "10% КЭШБЭК БАЛЛАМИ", "club.t1": "1 балл = 1 ₽",
+        "club.d1": "Начисляется автоматически с каждой аренды. Можно оплатить до 100% следующих поездок. Не действует на кресло и тариф «Надолго».",
+        "club.b2": "100 ₽ ЗА ДРУГА", "club.t2": "Приведи соратника",
+        "club.d2": "Пусть друг назовёт ваш номер при первой аренде. После его поездки начислим по 100 ₽ баллами обоим.",
+        "scroll.b": "Свитки Воина: Путь Колёс", "scroll.t": "Начертать Новый Свиток",
+        "scroll.d": "Оставьте заметку о своём маршруте по Улан-Удэ:",
+        "scroll.ph": "Например: Проехал 25 км вдоль Селенги на закате...",
+        "scroll.btn": "Запечатать хронику 🔴",
+        "biz.tag": "07 / Бизнес", "biz.title": "Компаниям",
+        "biz.lead": "Подарочные сертификаты на аренду велосипедов — сотрудникам, коллегам и партнёрам.",
+        "biz.b1": "НОМИНАЛ", "biz.t1": "Кратный 400 ₽", "biz.d1": "Любой номинал, кратный 400 ₽. Остаток сохраняется до конца срока действия.",
+        "biz.b2": "СРОК ДЕЙСТВИЯ", "biz.t2": "1 месяц", "biz.d2": "С момента оплаты, но не позднее 15 октября текущего сезона.",
+        "biz.b3": "ПЕРЕДАЧА", "biz.t3": "Не именной", "biz.d3": "Сертификат можно передать семье, коллеге или другу.",
+        "faq.tag": "08 / Вопросы", "faq.title": "Коротко", "faq.lead": "Ответы на частые вопросы перед первой поездкой.",
+        "faq.q1": "Нужен ли залог?", "faq.a1": "Нет, денежный залог не требуется.",
+        "faq.q2": "Какие документы нужны?", "faq.a2": "Паспорт гражданина РФ. Аренда доступна с 18 лет.",
+        "faq.q3": "С какого возраста можно с ребёнком?", "faq.a3": "Кресло рассчитано на вес до 22 кг (примерно до 6 лет). Ребёнок должен уверенно сидеть сам. В наличии два кресла — можно поехать с двумя детьми.",
+        "faq.q4": "Можно оплатить сертификатом?", "faq.a4": "Да, просто назовите номер сертификата при оформлении аренды. Кэшбэк на такие поездки не начисляется.",
+        "docs.tag": "09 / Документы", "docs.title": "Открыто",
+        "docs.lead": "Условия, по которым мы работаем. Без мелкого шрифта и скрытых комиссий.",
+        "docs.btn": "Запросить образец договора",
+        "cont.tag": "10 / Контакты", "cont.title": "Связаться",
+        "cont.hours": "Будни: 18:00 — 22:00 · Выходные: 10:00 — 22:00",
+        "cont.call": "Позвонить +7 900 000 00 00", "cont.tg": "Telegram / Заявка",
+        "cont.navT": "Навигация и карты", "cont.navD": "Найдите точку выдачи велосипедов HIGH RIDE в привычном навигаторе:",
+        "foot.p1": "HIGH RIDE (HRIDE) — Сервис аренды велосипедов для городских и парковых прогулок",
+        "foot.p2": "© 2026 HRIDE.RU • г. Улан-Удэ, ул. Жердева, 500",
+        "priv.t": "Мы не следим за вами.",
+        "priv.d": "Ни куки, ни аналитики, ни форм слежки. Только технические логи сервера, без которых сайт не работает.",
+        "priv.btn": "Понятно",
+        "b.tag": "Бронирование HIGH RIDE", "b.title": "Забронировать байк",
+        "b.name": "Ваше имя", "b.phone": "Телефон (+7 900 000 00 00)",
+        "b.send": "Отправить заявку 🔴",
+        "b.ok": "🔴 Свиток заявки в HIGH RIDE принят, {name}! Тариф «{tariff}» забронирован. Ждём вас по адресу ул. Жердева, 500.",
+        "b.err": "Не удалось отправить заявку. Позвоните нам: +7 900 000 00 00.",
+        "b.doc": "Запрос образца договора",
+        "d.book": "Забронировать", "d.includes": "Что входит",
+        "m.tag": "Кодекс Бусидо", "m.title": "Настройка перед дорогой",
+        "m.d": "Сделайте глубокий вдох перед стартом маршрута.",
+        "m.in": "Вдохните спокойствие...", "m.out": "Выдохните суету...",
+        "m.done": "Путь открыт. Можно крутить педали! 🏯",
+        "take": "Взять", "add": "Добавить",
+        "a11y.skip": "Перейти к содержимому",
+        "a11y.nav": "Разделы",
+        "a11y.filter": "Фильтр парка",
+        "a11y.fab": "Настройки доступности",
+        "a11y.title": "Доступность",
+        "a11y.scale": "Размер текста",
+        "a11y.scale.normal": "Обычный текст",
+        "a11y.scale.large": "Крупный текст",
+        "a11y.scale.huge": "Очень крупный текст",
+        "a11y.gray": "Чёрно-белый режим",
+        "a11y.invert": "Инверсия цветов",
+                "a11y.reset": "Сбросить всё",
+        "a11y.collapse.aria": "Свернуть панель",
+        "a11y.speech": "Озвучивание текста",
+        "a11y.tts.stop": "Стоп",
+        "a11y.ann.speech.on": "Озвучивание текста включено — нажмите на любой абзац",
+        "a11y.ann.speech.off": "Озвучивание текста выключено",
+        "a11y.close": "Закрыть",
+        "a11y.tariff": "Тариф",
+        "a11y.day": "Выбрать день: ",
+        "a11y.ann.normal": "Размер текста: обычный",
+        "a11y.ann.large": "Размер текста: крупный",
+        "a11y.ann.huge": "Размер текста: очень крупный",
+        "a11y.ann.gray.on": "Чёрно-белый режим включён",
+        "a11y.ann.gray.off": "Чёрно-белый режим выключен",
+        "a11y.ann.invert.on": "Инверсия цветов включена",
+        "a11y.ann.invert.off": "Инверсия цветов выключена",
+        "a11y.ann.reset": "Настройки доступности сброшены"
+      },
+      en: {
+        "nav.book": "Book a ride",
+                "hero.kicker": "HIGH RIDE • Ulan-Ude • Rank: Samurai 🏯",
+        "splash.tag": "Mountain bike rental • Ulan-Ude",
+        "splash.t": "Welcome to HIGH RIDE",
+        "splash.sub": "Just ride: no cash deposit, agreement in 5 minutes. Pick your bike — and off you go.",
+        "splash.btn": "Let's ride",
+        "hero.t1": "Just", "hero.t2": "RIDE.",
+        "hero.sub": "HIGH RIDE (HRIDE) mountain bike rental. No cash deposit.",
+        "hero.quote": "\u201cHe who has conquered himself is the mightiest warrior. Mastery is forged daily, like a samurai blade.\u201d — The Code of Bushido",
+        "hero.btn1": "Choose a bike", "hero.btn2": "Begin meditation",
+        "circle.hint": "Tap the circle",
+        "park.tag": "02 / Park", "park.title": "Choose yours",
+        "park.lead": "Serviced mountain bikes on aluminium frames. We fit the size to your height and mount a kid seat.",
+        "f.all": "All", "f.city": "City & park", "f.long": "Long routes", "f.kid": "With a kid",
+        "f.search": "Search: frame, kid seat, routes…",
+        "f.empty": "Nothing found — try another query.",
+        "tar.tag": "03 / Rates", "tar.title": "Prices", "tar.lead": "No deposit. Contract signed in 5 minutes at pickup.",
+        "lunar.title": "Moon & sun cycle (Ride schedule)",
+        "lunar.sub": "Pick a weekday to mark your ride or book a bike",
+        "lunar.sel": "Day: {d}",
+        "sl.tag": "04 / Routes", "sl.title": "Where to ride",
+        "sl.lead": "Four proven routes across Ulan-Ude — from calm to long.",
+        "how.tag": "05 / Rental", "how.title": "How to get one", "how.lead": "Three simple steps. All you need is a passport (18+).",
+        "how.b1": "STEP 01", "how.t1": "Choose", "how.d1": "Pick a rate and the time of your ride.",
+        "how.b2": "STEP 02", "how.t2": "Write to us", "how.d2": "Call us or leave a request — we will confirm bike availability.",
+        "how.b3": "STEP 03", "how.t3": "Ride", "how.d3": "We draw up the contract in five minutes, no cash deposit — and off you go.",
+        "club.tag": "06 / Club • Code Chronicles", "club.title": "We welcome you back and note it down",
+        "club.lead": "Loyalty by phone number. No plastic cards — only honour and points.",
+        "club.b1": "10% CASHBACK IN POINTS", "club.t1": "1 point = ₽1",
+        "club.d1": "Accrued automatically with every rental. You can pay up to 100% of your next rides with points. Not valid for the kid seat and the Long term rate.",
+        "club.b2": "₽100 FOR A FRIEND", "club.t2": "Bring an ally",
+        "club.d2": "Let your friend mention your number at their first rental. After their ride, you both get ₽100 in points.",
+        "scroll.b": "Warrior scrolls: Way of the Wheels", "scroll.t": "Inscribe a new scroll",
+        "scroll.d": "Leave a note about your route across Ulan-Ude:",
+        "scroll.ph": "E.g. Rode 25 km along the Selenga at sunset...",
+        "scroll.btn": "Seal the chronicle 🔴",
+        "biz.tag": "07 / Business", "biz.title": "For companies",
+        "biz.lead": "Gift certificates for bike rental — for employees, colleagues and partners.",
+        "biz.b1": "DENOMINATION", "biz.t1": "Multiples of ₽400", "biz.d1": "Any denomination in ₽400 multiples. The balance is kept until the certificate expires.",
+        "biz.b2": "VALIDITY", "biz.t2": "1 month", "biz.d2": "From the moment of payment, but no later than October 15 of the current season.",
+        "biz.b3": "TRANSFER", "biz.t3": "Non-personalized", "biz.d3": "The certificate can be passed to family, a colleague or a friend.",
+        "faq.tag": "08 / FAQ", "faq.title": "Briefly", "faq.lead": "Answers to frequent questions before your first ride.",
+        "faq.q1": "Is a deposit required?", "faq.a1": "No, no cash deposit is required.",
+        "faq.q2": "Which documents do I need?", "faq.a2": "A Russian Federation passport. Rental is available from 18 years old.",
+        "faq.q3": "From what age can I ride with a kid?", "faq.a3": "The seat fits weights up to 22 kg (about 6 years old). The child must sit confidently on their own. We have two seats — you can ride with two kids.",
+        "faq.q4": "Can I pay with a certificate?", "faq.a4": "Yes, just name the certificate number at checkout. Cashback is not accrued on such rides.",
+        "docs.tag": "09 / Documents", "docs.title": "Transparent",
+        "docs.lead": "The terms we work by. No fine print and no hidden fees.",
+        "docs.btn": "Request a contract sample",
+        "cont.tag": "10 / Contacts", "cont.title": "Get in touch",
+        "cont.hours": "Weekdays: 18:00 — 22:00 · Weekends: 10:00 — 22:00",
+        "cont.call": "Call +7 900 000 00 00", "cont.tg": "Telegram / Request",
+        "cont.navT": "Navigation & maps", "cont.navD": "Find the HIGH RIDE pickup point in your usual navigator:",
+        "foot.p1": "HIGH RIDE (HRIDE) — Bike rental service for city and park rides",
+        "foot.p2": "© 2026 HRIDE.RU • Ulan-Ude, 50 Zherdeva St.",
+        "priv.t": "We do not track you.",
+        "priv.d": "No cookies, no analytics, no tracking forms. Only technical server logs that keep the site running.",
+        "priv.btn": "Got it",
+        "b.tag": "HIGH RIDE booking", "b.title": "Book a bike",
+        "b.name": "Your name", "b.phone": "Phone (+7 900 000 00 00)",
+        "b.send": "Send request 🔴",
+        "b.ok": "🔴 Your scroll has reached HIGH RIDE, {name}! The rate \u201c{tariff}\u201d is booked. See you at 50 Zherdeva St.",
+        "b.err": "Could not send the request. Please call us: +7 900 000 00 00.",
+        "b.doc": "Contract sample request",
+        "d.book": "Book now", "d.includes": "What is included",
+        "m.tag": "Code of Bushido", "m.title": "Tune-in before the road",
+        "m.d": "Take a deep breath before you start your route.",
+        "m.in": "Breathe in the calm...", "m.out": "Breathe out the hustle...",
+        "m.done": "The path is open. Time to pedal! 🏯",
+        "take": "Book", "add": "Add",
+        "a11y.skip": "Skip to content",
+        "a11y.nav": "Site sections",
+        "a11y.filter": "Park filter",
+        "a11y.fab": "Accessibility settings",
+        "a11y.title": "Accessibility",
+        "a11y.scale": "Text size",
+        "a11y.scale.normal": "Normal text",
+        "a11y.scale.large": "Large text",
+        "a11y.scale.huge": "Very large text",
+        "a11y.gray": "Black-and-white mode",
+        "a11y.invert": "Invert colors",
+                "a11y.reset": "Reset all",
+        "a11y.collapse.aria": "Collapse panel",
+        "a11y.speech": "Read text aloud",
+        "a11y.tts.stop": "Stop",
+        "a11y.ann.speech.on": "Text-to-speech on — click any paragraph to hear it",
+        "a11y.ann.speech.off": "Text-to-speech off",
+        "a11y.close": "Close",
+        "a11y.tariff": "Rate",
+        "a11y.day": "Pick a day: ",
+        "a11y.ann.normal": "Text size: normal",
+        "a11y.ann.large": "Text size: large",
+        "a11y.ann.huge": "Text size: very large",
+        "a11y.ann.gray.on": "Black-and-white mode on",
+        "a11y.ann.gray.off": "Black-and-white mode off",
+        "a11y.ann.invert.on": "Inverted colors on",
+        "a11y.ann.invert.off": "Inverted colors off",
+        "a11y.ann.reset": "Accessibility settings reset"
+      }
+    };
+
+    /* ===== Язык RU / EN (п. 7) ===== */
+    let lang = localStorage.getItem("hride_lang") || "ru";
+
+    function applyLang(l) {
+      lang = l;
+      ttsStopSpeak();
+      localStorage.setItem("hride_lang", l);
+      document.documentElement.lang = l;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const v = I18N[l][el.dataset.i18n];
+        if (v !== undefined) el.textContent = v;
+      });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        const v = I18N[l][el.dataset.i18nPh];
+        if (v !== undefined) el.placeholder = v;
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+        const v = I18N[l][el.dataset.i18nAria];
+        if (v !== undefined) el.setAttribute("aria-label", v);
+      });
+      document.querySelectorAll(".lang-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l ? "true" : "false"));
+      renderPark();
+      renderTariffs();
+      renderTariffOptions();
+      renderSlides();
+      renderScrolls();
+      updateDayLabel();
+      updateCircleUI();
+      updateMoodButtons();
+    }
+
+    /* ===== Появление карточек при скролле (п. 3) ===== */
+    document.documentElement.classList.add("js");
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add("visible"); revealObserver.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    function bindReveals() {
+      document.querySelectorAll(".reveal:not(.visible)").forEach(el => revealObserver.observe(el));
+    }
+
+    /* ===== Парк: рендер + фильтр кнопками и поиском (п. 8) ===== */
+    let parkCat = "all", parkQ = "";
+
+    function renderPark() {
+      const grid = document.getElementById("parkGrid");
+      grid.innerHTML = PARK_CARDS.map((c, i) =>
+        '<div class="card reveal" role="button" tabindex="0" data-idx="' + i + '" onclick="openDetails(\'park\',' + i + ')" aria-label="' + c.title[lang] + '">' +
+          '<span class="badge">' + c.badge[lang] + "</span>" +
+          "<h3>" + c.title[lang] + "</h3>" +
+          "<p>" + c.desc[lang] + "</p>" +
+        "</div>"
+      ).join("");
+      applyFilter();
+      bindReveals();
+    }
+
+    function applyFilter() {
+      const q = parkQ.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll("#parkGrid .card").forEach(el => {
+        const c = PARK_CARDS[+el.dataset.idx];
+        const matchCat = parkCat === "all" || c.cat === parkCat;
+        const hay = (c.title[lang] + " " + c.desc[lang] + " " + c.badge[lang]).toLowerCase();
+        const show = matchCat && (!q || hay.includes(q));
+        el.style.display = show ? "" : "none";
+        if (show) shown++;
+      });
+      document.getElementById("parkEmpty").hidden = shown > 0;
+    }
+
+    document.getElementById("parkSearch").addEventListener("input", e => { parkQ = e.target.value; applyFilter(); });
+    document.querySelectorAll(".filter-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-pressed", "false"); });
+      b.classList.add("active");
+      b.setAttribute("aria-pressed", "true");
+      parkCat = b.dataset.filter;
+      applyFilter();
+    }));
+
+    /* ===== Тарифы (п. 10: клик открывает модалку с деталями) ===== */
+    function renderTariffs() {
+      const grid = document.getElementById("tariffGrid");
+      grid.innerHTML = TARIFFS.map((t, i) =>
+        '<div class="card reveal" role="button" tabindex="0" onclick="openDetails(\'tariff\',' + i + ')" aria-label="' + t.title[lang] + '">' +
+          '<span class="badge">' + t.badge[lang] + "</span>" +
+          "<h3>" + t.title[lang] + "</h3>" +
+          "<p>" + t.desc[lang] + "</p>" +
+          '<div class="price">' + t.price[lang] +
+            '<button class="btn btn-outline" onclick="event.stopPropagation(); openBooking(\'' + t.id + '\')">' + t.btn[lang] + "</button>" +
+          "</div>" +
+        "</div>"
+      ).join("");
+      bindReveals();
+    }
+
+    function renderTariffOptions() {
+      const select = document.getElementById("tariffSelect");
+      const current = select.value;
+      select.innerHTML = TARIFFS.map(t =>
+        '<option value="' + t.id + '">' + t.title[lang] + " — " + t.price[lang] + "</option>"
+      ).join("") + '<option value="doc">' + I18N[lang]["b.doc"] + "</option>";
+      select.value = current;
+    }
+
+    /* ===== Модалка деталей карточки (п. 10) ===== */
+    let detailKind = null, detailIdx = null;
+
+    function openDetails(kind, idx) {
+      detailKind = kind; detailIdx = idx;
+      const item = kind === "park" ? PARK_CARDS[idx] : TARIFFS[idx];
+      document.getElementById("detailBadge").textContent = item.badge[lang];
+      document.getElementById("detailTitle").textContent = item.title[lang];
+      document.getElementById("detailDesc").textContent = item.desc[lang];
+      const list = document.getElementById("detailList");
+      const includes = item.includes ? item.includes[lang] : [];
+      list.innerHTML = includes.map(x => "<li>" + x + "</li>").join("");
+      list.style.display = includes.length ? "block" : "none";
+      document.getElementById("detailIncludesLabel").style.display = includes.length ? "block" : "none";
+      const priceEl = document.getElementById("detailPrice");
+      if (item.price) {
+        priceEl.style.display = "flex";
+        priceEl.textContent = item.price[lang];
+      } else {
+        priceEl.style.display = "none";
+      }
+      document.getElementById("detailModal").setAttribute("aria-label", item.title[lang]);
+      document.getElementById("detailModal").classList.add("active");
+    }
+
+    function closeDetails() {
+      document.getElementById("detailModal").classList.remove("active");
+    }
+
+    function bookFromDetails() {
+      closeDetails();
+      openBooking(detailKind === "tariff" ? TARIFFS[detailIdx].id : null);
+    }
+
+    /* ===== Бронирование (п. 6: Netlify Forms) ===== */
+    function openBooking(tariffId) {
+      if (tariffId) {
+        document.getElementById("tariffSelect").value = tariffId;
+      }
+      document.getElementById("bookingStatus").textContent = "";
+      document.getElementById("bookingModal").classList.add("active");
+    }
+
+    function closeBooking() {
+      document.getElementById("bookingModal").classList.remove("active");
+    }
+
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbnewq";
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const form = e.target;
+      const name = document.getElementById("clientName").value.trim();
+      const select = document.getElementById("tariffSelect");
+      const tariffLabel = select.options[select.selectedIndex].textContent;
+      const status = document.getElementById("bookingStatus");
+      const finish = () => {
+        status.textContent = I18N[lang]["b.ok"].replace("{name}", name).replace("{tariff}", tariffLabel);
+        form.reset();
+      };
+      if (location.protocol === "file:") { finish(); return; }
+      const data = new FormData(form);
+      const isNetlify = location.hostname.indexOf(".netlify.app") !== -1;
+      if (isNetlify) {
+        /* Сайт на Netlify — работает встроенный приём форм Netlify */
+        fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams(data).toString()
+        }).then(finish).catch(() => { status.textContent = I18N[lang]["b.err"]; });
+      } else {
+        /* Любой другой статичный хостинг (GitHub Pages и т. п.) — отправка на Formspree */
+        fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+          body: new URLSearchParams(data).toString()
+        }).then(r => r.ok ? finish() : Promise.reject())
+          .catch(() => { status.textContent = I18N[lang]["b.err"]; });
+      }
+    }
+
+    /* ===== Цикл луны и солнца (п. 4: сохранение выбора в localStorage) ===== */
+    let selectedDayIdx = 5;
+
+    function renderWeek() {
+      const grid = document.getElementById("weekGrid");
+      grid.innerHTML = "";
+      WEEK.forEach((item, idx) => {
+        const cell = document.createElement("div");
+        cell.className = "day-cell" + (idx === selectedDayIdx ? " active" : "");
+        cell.innerHTML = '<div class="day-name">' + item.day[lang] + '</div><div class="day-num">' + item.num + '</div><span class="day-mark">' + item.mark + "</span>";
+        cell.setAttribute("role", "button");
+        cell.setAttribute("tabindex", "0");
+        cell.setAttribute("aria-label", I18N[lang]["a11y.day"] + item.day[lang] + " " + item.num);
+        cell.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); cell.click(); } });
+        cell.addEventListener("click", () => {
+          selectedDayIdx = idx;
+          localStorage.setItem("hride_day", idx);
+          renderWeek();
+          updateDayLabel();
+        });
+        grid.appendChild(cell);
+      });
+    }
+
+    function updateDayLabel() {
+      const w = WEEK[selectedDayIdx];
+      document.getElementById("selectedDayLabel").textContent =
+        I18N[lang]["lunar.sel"].replace("{d}", w.day[lang] + " " + w.num + " " + w.mark);
+    }
+
+    /* ===== Интерактивный круг Пути Воина (п. 4: сохранение духа) ===== */
+    let currentSpirit = parseInt(localStorage.getItem("hride_spirit") || "0", 10) || 0;
+
+    function cycleSpirit() {
+      currentSpirit = (currentSpirit + 1) % SPIRITS.length;
+      localStorage.setItem("hride_spirit", currentSpirit);
+      updateCircleUI();
+    }
+
+    function updateCircleUI() {
+      const s = SPIRITS[currentSpirit];
+      document.getElementById("circleIcon").textContent = s.icon;
+      document.getElementById("circleTitle").textContent = s.title[lang];
+      document.getElementById("circleDesc").textContent = s.desc[lang];
+      document.getElementById("warriorCircle").style.borderColor = s.color;
+      document.getElementById("warriorCircle").setAttribute("aria-label", s.title[lang] + " — " + I18N[lang]["circle.hint"]);
+    }
+
+    /* ===== Свитки Воина (п. 4: localStorage) ===== */
+    const DEFAULT_SCROLLS = [
+      { mood: 0, text: { ru: "Проехал по набережной на раме XL от HIGH RIDE — накат отличный, залог действительно не брали.", en: "Rode the riverfront on an XL HIGH RIDE frame — great roll, and they really took no deposit." } },
+      { mood: 1, text: { ru: "Катали с дочкой в велокресле по парку Орешкова. Шлем выдали сразу на Жердева, 500.", en: "Rode with my daughter in the kid seat around Oreshkova park. The helmet was handed over right at 50 Zherdeva St." } }
+    ];
+    let selectedMood = 0;
+
+    function getScrolls() {
+      try {
+        const s = JSON.parse(localStorage.getItem("hride_scrolls"));
+        if (Array.isArray(s) && s.length) return s;
+      } catch (err) {}
+      return DEFAULT_SCROLLS;
+    }
+
+    function renderScrolls() {
+      const saved = getScrolls();
+      const list = document.getElementById("scrollList");
+      list.innerHTML = "";
+      saved.slice(0, 5).forEach(s => {
+        const item = document.createElement("div");
+        item.className = "scroll-item";
+        const moodEl = document.createElement("div");
+        moodEl.style.cssText = "font-size: 0.8rem; color: var(--accent-gold); margin-bottom: 4px;";
+        moodEl.textContent = SPIRITS[s.mood] ? SPIRITS[s.mood].title[lang] : "";
+        const textEl = document.createElement("div");
+        textEl.style.cssText = "font-size: 0.92rem;";
+        textEl.textContent = (s.text && typeof s.text === "object") ? (s.text[lang] || s.text.ru) : s.text;
+        item.appendChild(moodEl);
+        item.appendChild(textEl);
+        list.appendChild(item);
+      });
+    }
+
+    function updateMoodButtons() {
+      document.querySelectorAll(".mood-btn").forEach(btn => {
+        const s = SPIRITS[+btn.dataset.mood];
+        btn.textContent = s.icon + " " + s.title[lang];
+        btn.classList.toggle("selected", +btn.dataset.mood === selectedMood);
+      });
+    }
+
+    document.querySelectorAll(".mood-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedMood = +btn.dataset.mood;
+      });
+    });
+
+    function sealScroll() {
+      const input = document.getElementById("scrollInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const saved = getScrolls();
+      saved.unshift({ mood: selectedMood, text: { ru: text, en: text } });
+      localStorage.setItem("hride_scrolls", JSON.stringify(saved.slice(0, 5)));
+      input.value = "";
+      renderScrolls();
+    }
+
+    /* ===== FAQ ===== */
+    function toggleFaq(btn) {
+      btn.parentElement.classList.toggle("open");
+      btn.setAttribute("aria-expanded", btn.parentElement.classList.contains("open") ? "true" : "false");
+    }
+
+    /* ===== Слайдер без библиотек (п. 9) ===== */
+    let slideIdx = 0, slideTimer = null;
+
+    function renderSlides() {
+      const track = document.getElementById("slidesTrack");
+      track.innerHTML = SLIDES.map((s, i) =>
+        '<div class="slide" style="background:' + s.grad + '">' +
+          '<div class="slide-content">' +
+            '<span class="badge">0' + (i + 1) + " / 0" + SLIDES.length + "</span>" +
+            "<h3>" + s.title[lang] + "</h3>" +
+            "<p>" + s.desc[lang] + "</p>" +
+          "</div>" +
+        "</div>"
+      ).join("");
+      const dots = document.getElementById("sliderDots");
+      dots.innerHTML = SLIDES.map((_, i) =>
+        '<button class="slider-dot" onclick="gotoSlide(' + i + ')" aria-label="' + (i + 1) + " / " + SLIDES.length + " — " + SLIDES[i].title[lang] + '"></button>'
+      ).join("");
+      slideIdx = 0;
+      updateSlider();
+      startAutoplay();
+    }
+
+    function updateSlider() {
+      document.getElementById("slidesTrack").style.transform = "translateX(-" + slideIdx * 100 + "%)";
+      document.querySelectorAll(".slider-dot").forEach((d, i) => d.classList.toggle("active", i === slideIdx));
+    }
+
+    function slideMove(delta) {
+      gotoSlide((slideIdx + delta + SLIDES.length) % SLIDES.length);
+    }
+
+    function gotoSlide(i) {
+      slideIdx = i;
+      updateSlider();
+    }
+
+    function startAutoplay() {
+      clearInterval(slideTimer);
+      if (SLIDES.length > 1) slideTimer = setInterval(() => slideMove(1), 5000);
+    }
+    function stopAutoplay() {
+      clearInterval(slideTimer);
+    }
+
+    /* ===== Медитация ===== */
+    let medInterval;
+    function openMeditation() {
+      const modal = document.getElementById("meditationModal");
+      modal.classList.add("active");
+      let sec = 15;
+      document.getElementById("meditationTimer").textContent = sec;
+      clearInterval(medInterval);
+      medInterval = setInterval(() => {
+        sec--;
+        document.getElementById("meditationTimer").textContent = sec;
+        document.getElementById("meditationPhase").textContent = sec % 2 === 0 ? I18N[lang]["m.out"] : I18N[lang]["m.in"];
+        if (sec <= 0) {
+          clearInterval(medInterval);
+          document.getElementById("meditationPhase").textContent = I18N[lang]["m.done"];
+        }
+      }, 1000);
+    }
+
+    function closeMeditation() {
+      clearInterval(medInterval);
+      document.getElementById("meditationModal").classList.remove("active");
+    }
+
+    /* ===== Лепестки сакуры ===== */
+    const canvas = document.getElementById("sakura-canvas");
+    const ctx = canvas.getContext("2d");
+    let petals = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 24; i++) {
+      petals.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 2 + Math.random() * 3,
+        dx: -0.4 + Math.random() * 0.8,
+        dy: 0.5 + Math.random() * 1.1
+      });
+    }
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(242, 166, 184, 0.25)";
+      petals.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.y > canvas.height) { p.y = -5; p.x = Math.random() * canvas.width; }
+      });
+      requestAnimationFrame(animatePetals);
+    }
+
+    /* ===== Кнопка «Наверх» (п. 1) ===== */
+    const toTop = document.getElementById("toTop");
+    window.addEventListener("scroll", () => {
+      toTop.classList.toggle("show", window.scrollY > 400);
+    });
+    toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    /* ===== Слайдер: пауза при наведении и свайп ===== */
+    const sliderEl = document.getElementById("routeSlider");
+    sliderEl.addEventListener("mouseenter", stopAutoplay);
+    sliderEl.addEventListener("mouseleave", startAutoplay);
+    let touchX = null;
+    sliderEl.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; stopAutoplay(); }, { passive: true });
+    sliderEl.addEventListener("touchend", e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) slideMove(dx < 0 ? 1 : -1);
+      touchX = null;
+      startAutoplay();
+    });
+
+    /* ===== Переключатели языка ===== */
+    document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+
+    /* ===== Экран приветствия ===== */
+    function closeSplash() {
+      const sp = document.getElementById("splash");
+      if (!sp || sp.classList.contains("closing")) return;
+      sp.classList.add("closing");
+      document.body.classList.remove("splash-open");
+      setTimeout(() => sp.remove(), 600);
+    }
+    document.querySelectorAll("[data-splash-close]").forEach(b => b.addEventListener("click", closeSplash));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" || e.key === "Enter") closeSplash();
+    });
+
+    /* ===== Доступность (a11y): скринридер, размер текста, ч/б, инверсия ===== */
+    let a11yScale = localStorage.getItem("hride_a11y_scale") || "normal";
+    if (["normal", "large", "huge"].indexOf(a11yScale) === -1) a11yScale = "normal";
+    let a11yGray = localStorage.getItem("hride_a11y_gray") === "1";
+    let a11yInvert = localStorage.getItem("hride_a11y_invert") === "1";
+
+    function applyA11y(announce) {
+      document.documentElement.classList.toggle("a11y-large", a11yScale === "large");
+      document.documentElement.classList.toggle("a11y-huge", a11yScale === "huge");
+      document.body.classList.toggle("a11y-grayscale", a11yGray);
+      document.body.classList.toggle("a11y-invert", a11yInvert);
+      const grayBox = document.getElementById("a11yGray");
+      const invertBox = document.getElementById("a11yInvert");
+      if (grayBox) grayBox.checked = a11yGray;
+      if (invertBox) invertBox.checked = a11yInvert;
+      document.querySelectorAll("[data-a11y-scale]").forEach(b => {
+        const on = b.dataset.a11yScale === a11yScale;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (announce) {
+        const ann = document.getElementById("a11yAnnouncer");
+        if (ann) { ann.textContent = ""; setTimeout(() => { ann.textContent = announce; }, 60); }
+      }
+    }
+
+    document.querySelectorAll("[data-a11y-scale]").forEach(b => b.addEventListener("click", () => {
+      a11yScale = b.dataset.a11yScale;
+      localStorage.setItem("hride_a11y_scale", a11yScale);
+      applyA11y(I18N[lang]["a11y.ann." + a11yScale]);
+    }));
+    document.getElementById("a11yGray").addEventListener("change", function () {
+      a11yGray = this.checked;
+      localStorage.setItem("hride_a11y_gray", a11yGray ? "1" : "0");
+      applyA11y(I18N[lang][a11yGray ? "a11y.ann.gray.on" : "a11y.ann.gray.off"]);
+    });
+    document.getElementById("a11yInvert").addEventListener("change", function () {
+      a11yInvert = this.checked;
+      localStorage.setItem("hride_a11y_invert", a11yInvert ? "1" : "0");
+      applyA11y(I18N[lang][a11yInvert ? "a11y.ann.invert.on" : "a11y.ann.invert.off"]);
+    });
+/* ===== Озвучивание текста (TTS) ===== */
+let a11ySpeech = localStorage.getItem("hride_a11y_speech") === "1";
+const ttsStopBtn = document.getElementById("ttsStop");
+let ttsCurrent = null;
+let ttsUtterance = null;
+
+let ttsVoices = [];
+function ttsLoadVoices() {
+  if (window.speechSynthesis) ttsVoices = window.speechSynthesis.getVoices() || [];
+}
+if (window.speechSynthesis) {
+  ttsLoadVoices();
+  window.speechSynthesis.addEventListener("voiceschanged", ttsLoadVoices);
+}
+
+function ttsStopSpeak() {
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  if (ttsUtterance) { ttsUtterance.onend = ttsUtterance.onerror = null; ttsUtterance = null; }
+  if (ttsCurrent) { ttsCurrent.classList.remove("tts-reading"); ttsCurrent = null; }
+  if (ttsStopBtn) ttsStopBtn.classList.remove("show");
+}
+
+function ttsSpeakBlock(el) {
+  const synth = window.speechSynthesis;
+  if (!synth) return;
+  const text = (el.innerText || el.textContent || "").trim().slice(0, 2200);
+  if (!text) return;
+  ttsStopSpeak();
+
+  const u = new SpeechSynthesisUtterance(text);
+  const code = lang === "en" ? "en-US" : "ru-RU";
+  const prefix = code.split("-")[0];
+  ttsLoadVoices();
+  const v = ttsVoices.find(x => (x.lang || "").toLowerCase() === code.toLowerCase())
+        || ttsVoices.find(x => (x.lang || "").toLowerCase().startsWith(prefix));
+  if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = code; }
+  u.rate = 0.95;
+
+  ttsCurrent = el;
+  el.classList.add("tts-reading");
+  if (ttsStopBtn) ttsStopBtn.classList.add("show");
+
+  u.onend = u.onerror = () => {
+    if (ttsUtterance === u) ttsUtterance = null;
+    if (ttsCurrent === el) {
+      el.classList.remove("tts-reading"); ttsCurrent = null;
+      if (ttsStopBtn) ttsStopBtn.classList.remove("show");
+    }
+  };
+
+  ttsUtterance = u;
+  synth.speak(u);
+  synth.resume();
+}
+
+function applySpeech(announce) {
+  const box = document.getElementById("a11ySpeech");
+  if (box) box.checked = a11ySpeech;
+  document.body.classList.toggle("tts-on", a11ySpeech);
+  if (!a11ySpeech) ttsStopSpeak();
+  if (announce) {
+    const ann = document.getElementById("a11yAnnouncer");
+    if (ann) { ann.textContent = ""; setTimeout(() => { ann.textContent = announce; }, 60); }
+  }
+}
+
+const a11ySpeechBox = document.getElementById("a11ySpeech");
+if (a11ySpeechBox) a11ySpeechBox.addEventListener("change", function () {
+  a11ySpeech = this.checked;
+  localStorage.setItem("hride_a11y_speech", a11ySpeech ? "1" : "0");
+  applySpeech(I18N[lang][a11ySpeech ? "a11y.ann.speech.on" : "a11y.ann.speech.off"]);
+});
+
+if (ttsStopBtn) ttsStopBtn.addEventListener("click", () => ttsStopSpeak());
+
+document.addEventListener("click", e => {
+  if (!a11ySpeech) return;
+  if (e.target.closest("a, button, input, select, textarea, label, [onclick], [role=\"button\"], #a11yPanel, #a11yToggle, .tts-stop, .privacy-bar, .slider-arrow, .slider-dot, .lang-btn, [data-a11y-scale]")) return;
+  const block = e.target.closest("p, h1, h2, h3, h4, h5, h6, li, blockquote, td, th, figcaption, dt, dd, .splash-sub, .section-lead, .price");
+  if (block) ttsSpeakBlock(block);
+});
+
+document.addEventListener("visibilitychange", () => { if (document.hidden) ttsStopSpeak(); });
+
+    document.addEventListener("visibilitychange", () => { if (document.hidden) ttsStopSpeak(); });
+
+    document.getElementById("a11yReset").addEventListener("click", () => {
+      a11yScale = "normal"; a11yGray = false; a11yInvert = false; a11ySpeech = false;
+      localStorage.removeItem("hride_a11y_scale");
+      localStorage.removeItem("hride_a11y_gray");
+      localStorage.removeItem("hride_a11y_invert");
+      localStorage.removeItem("hride_a11y_speech");
+      applyA11y(I18N[lang]["a11y.ann.reset"]);
+      applySpeech();
+    });
+
+    const a11yToggle = document.getElementById("a11yToggle");
+    const a11yPanel = document.getElementById("a11yPanel");
+    function closeA11yPanel(refocus) {
+      a11yPanel.hidden = true;
+      a11yToggle.setAttribute("aria-expanded", "false");
+      if (refocus) a11yToggle.focus();
+    }
+    a11yToggle.addEventListener("click", () => {
+      const willOpen = a11yPanel.hidden;
+      a11yPanel.hidden = !willOpen;
+      a11yToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen) { const first = a11yPanel.querySelector("input, button"); if (first) first.focus(); }
+    });
+    document.getElementById("a11yCollapse").addEventListener("click", () => closeA11yPanel(true));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!a11yPanel.hidden) closeA11yPanel(true);
+        if (window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) ttsStopSpeak();
+      }
+    });
+    document.getElementById("warriorCircle").addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleSpirit(); }
+    });
+    document.getElementById("parkGrid").addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card") && e.target.dataset.idx !== undefined) {
+        e.preventDefault(); openDetails("park", +e.target.dataset.idx);
+      }
+    });
+    document.getElementById("tariffGrid").addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card") && e.target.dataset.idx !== undefined) {
+        e.preventDefault(); openDetails("tariff", +e.target.dataset.idx);
+      }
+    });
+    applyA11y();
+    applySpeech();
+
+    /* ===== Инициализация ===== */
+    try {
+      selectedDayIdx = parseInt(localStorage.getItem("hride_day") || "5", 10);
+      if (isNaN(selectedDayIdx) || selectedDayIdx < 0 || selectedDayIdx >= WEEK.length) selectedDayIdx = 5;
+      renderWeek();
+      updateDayLabel();
+      updateCircleUI();
+      applyLang(lang);
+      bindReveals();
+      animatePetals();
+    } catch (err) {
+      /* Если что-то пошло не так — показываем весь контент без анимаций */
+      console.error(err);
+      document.documentElement.classList.remove("js");
+      document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
+      document.body.classList.remove("splash-open");
+      const sp = document.getElementById("splash");
+      if (sp) sp.remove();
+    }
+  </script>
 </body>
 </html>
